@@ -18,12 +18,12 @@ main{max-width:720px;margin:0 auto;padding:14px 16px 40px}
 .durum{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:7px} .durum .rz{margin:0}
 .tarih{color:#2f3a46;font-size:13px}
 .bos{color:#6b7885;text-align:center;padding:30px 0}
-</style></head><body><header><h1>Frit konumları</h1><p>Son güncelleme: 12.12.2026 13:35</p></header><main>
+</style></head><body><header><h1>Frit konumları</h1><p>Son güncelleme: 12.12.2026 15:29</p></header><main>
 <input class="ara" id="q" type="search" placeholder="Frit adı ya da konum yaz…" autocomplete="off">
 <div class="cipler"><button class="cip" data-g="y" data-v="bekliyor">Değerlendirilmedi</button><button class="cip" data-g="y" data-v="uygun">Uygun</button><button class="cip" data-g="y" data-v="sartli">Şartlı uygun</button><button class="cip" data-g="y" data-v="red">Red</button></div>
 <div class="say" id="say"></div><div id="liste"></div></main>
 <script>
-const V=[{"a": "NF 92664", "k": "Laboratuvar / Kasa 2", "d": "stokta", "y": "bekliyor", "t": "12.12.2026"}, {"a": "92664", "k": "Arşiv / Dolap 1 / Kutu 1", "d": "arsiv", "y": "bekliyor", "t": "12.12.2026"}, {"a": "NF 92664", "k": "Laboratuvar / Kasa 1", "d": "stokta", "y": "bekliyor", "t": "12.12.2026"}],D={"stokta": ["Stokta", "#e4f3ea", "#1d8048"], "arsiv": ["Arşivde", "#f9eee4", "#a4521b"]},Y={"bekliyor": ["Değerlendirilmedi", "#f8f1da", "#8a6a08"], "uygun": ["Uygun", "#e4f3ea", "#1d8048"], "sartli": ["Şartlı uygun", "#e8eefb", "#2f5fc4"], "red": ["Red", "#fbeae8", "#c0392f"]},s={q:"",d:"",y:""};
+const V=[],D={"stokta": ["Stokta", "#e4f3ea", "#1d8048"], "arsiv": ["Arşivde", "#f9eee4", "#a4521b"]},Y={"bekliyor": ["Değerlendirilmedi", "#f8f1da", "#8a6a08"], "uygun": ["Uygun", "#e4f3ea", "#1d8048"], "sartli": ["Şartlı uygun", "#e8eefb", "#2f5fc4"], "red": ["Red", "#fbeae8", "#c0392f"]},s={q:"",d:"",y:""};
 const tr=t=>String(t||"").replace(/I/g,"ı").replace(/İ/g,"i").toLowerCase();
 const an=t=>tr(t).replace(/[\s\-_.,/]+/g,"");
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
