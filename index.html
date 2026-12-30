@@ -18,8 +18,8 @@ main{max-width:720px;margin:0 auto;padding:14px 16px 40px}
 .durum{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:7px} .durum .rz{margin:0}
 .tarih{color:#2f3a46;font-size:13px}
 .bos{color:#6b7885;text-align:center;padding:30px 0}
-</style></head><body><header><h1>Frit konumları</h1><p>Son güncelleme: 30.12.2026 09:57</p></header><main>
-<input class="ara" id="q" type="search" placeholder="Frit adı ya da konum yaz…" autocomplete="off">
+</style></head><body><header><h1>Frit konumları</h1><p>Son güncelleme: 30.12.2026 10:57</p></header><main>
+<input class="ara" id="q" type="search" placeholder="Frit adı, konum ya da tarih yaz…" autocomplete="off">
 <div class="cipler"><button class="cip" data-g="y" data-v="bekliyor">Değerlendirilmedi</button><button class="cip" data-g="y" data-v="uygun">Uygun</button><button class="cip" data-g="y" data-v="sartli">Şartlı uygun</button><button class="cip" data-g="y" data-v="red">Red</button></div>
 <div class="say" id="say"></div><div id="liste"></div></main>
 <script>
@@ -28,9 +28,33 @@ const tr=t=>String(t||"").replace(/I/g,"ı").replace(/İ/g,"i").toLowerCase();
 const an=t=>tr(t).replace(/[\s\-_.,/]+/g,"");
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const rz=(S,k)=>S[k]?`<span class="rz" style="background:${S[k][1]};color:${S[k][2]}">${esc(S[k][0])}</span>`:"";
-function goster(){const kel=[];tr(s.q).split(/\s+/).map(an).filter(Boolean).forEach(k=>
-k.length===1&&kel.length?kel[kel.length-1]+=k:kel.push(k));
-const L=V.filter(f=>(!s.d||f.d===s.d)&&(!s.y||f.y===s.y)&&kel.every(k=>an(f.a+" "+f.k+" "+(D[f.d]||[""])[0]+" "+(Y[f.y]||[""])[0]).includes(k)));
+
+const AY=["ocak","subat","mart","nisan","mayis","haziran","temmuz","agustos","eylul","ekim","kasim","aralik"];
+const ayNo=k=>AY.indexOf(tr(k).replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ı/g,"i").replace(/ü/g,"u"))+1;
+function tarihCoz(k){k=k.replace(/[.,\/-]+$/,"");let m,g=0,a=0,y="";
+if(m=k.match(/^(\d{4})[.,\/-](\d{1,2})[.,\/-](\d{1,2})$/)){y=m[1];a=+m[2];g=+m[3];}
+else if(m=k.match(/^(\d{1,2})[.,\/-](\d{1,2})[.,\/-](\d{1,4})$/)){g=+m[1];a=+m[2];y=m[3];}
+else if(m=k.match(/^(\d{1,2})[.,\/](\d{4})$/)){a=+m[1];y=m[2];g=-1;}
+else if(m=k.match(/^(\d{1,2})[.,\/](\d{1,2})$/)){g=+m[1];a=+m[2];}
+else return null;
+return a<1||a>12||g===0||g>31?null:{g:g<0?0:g,a,y};}
+function parcala(q){const w=tr(q).trim().split(/\s+/),P=[];
+for(let i=0;i<w.length;i++){let k=w[i],t=null;
+if(/^\d{1,2}$/.test(k)&&i+1<w.length&&ayNo(w[i+1])){t={g:+k,a:ayNo(w[i+1]),y:""};k+=w[++i];}
+else if(ayNo(k))t={g:0,a:ayNo(k),y:""};
+if(t){if(/^(19|20)\d\d$/.test(w[i+1]||"")){t.y=w[++i];k+=t.y;}}
+else if(/^\d{1,2}$/.test(k)&&/^\d{1,2}$/.test(w[i+1]||"")&&/^(19|20)\d\d$/.test(w[i+2]||"")&&(t=tarihCoz(k+"."+w[i+1]+"."+w[i+2]))){k+=w[i+1]+w[i+2];i+=2;}
+else t=tarihCoz(k);
+const m=an(k),son=P[P.length-1];if(!m)continue;
+if(m.length===1&&son&&!son.t)son.m+=m;else P.push({m,t});}
+return P;}
+function tarihUyar(t,f){const p=String(f.t||"").split(".");if(p.length!==3)return false;
+return(!t.g||+p[0]===t.g)&&+p[1]===t.a&&(!t.y||p[2].startsWith(t.y)||t.y.length===2&&p[2].slice(2)===t.y);}
+const metin=f=>an(f.a+" "+f.k+" "+(D[f.d]||[""])[0]+" "+(Y[f.y]||[""])[0]);
+function uyar(p,f){return metin(f).includes(p.m)||!!p.t&&tarihUyar(p.t,f);}
+
+function goster(){const P=parcala(s.q);
+const L=V.filter(f=>(!s.d||f.d===s.d)&&(!s.y||f.y===s.y)&&P.every(p=>uyar(p,f)));
 document.getElementById("say").textContent=L.length+" / "+V.length+" frit";
 document.getElementById("liste").innerHTML=L.length?L.map(f=>`<div class="kart"><div class="ad">${esc(f.a)}</div>
 <div class="konum">📍 ${esc(f.k||"Konum girilmemiş")}</div><div class="durum">${rz(Y,f.y)}${f.t?`<span class="tarih">Ergitme ${esc(f.t)}</span>`:""}</div></div>`).join(""):'<div class="bos">Sonuç yok</div>';}
